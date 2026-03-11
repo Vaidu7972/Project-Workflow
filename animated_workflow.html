@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Skill Trade Platform – Animated Workflow</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --blue:   #4A90E2;
+    --green:  #27AE60;
+    --amber:  #F39C12;
+    --pink:   #E74C8B;
+    --white:  #ffffff;
+    --bg:     #EEF2FF;
+    --text:   #1a1a2e;
+  }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 30px 20px 60px;
+    color: var(--text);
+    overflow-x: hidden;
+  }
+
+  /* ── Title ── */
+  .page-title {
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg,#4A90E2,#E74C8B);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .page-sub { font-size: .85rem; color: #666; margin-bottom: 32px; }
+
+  /* ── Main container ── */
+  .workflow { width: 100%; max-width: 900px; display: flex; flex-direction: column; gap: 0; }
+
+  /* ── Users row ── */
+  .users-row {
+    display: flex; justify-content: center; gap: 48px;
+    margin-bottom: 16px;
+    opacity: 0; transform: translateY(-20px);
+    animation: fadeDown .6s .1s forwards;
+  }
+  .user-avatar {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    cursor: pointer;
+    transition: transform .2s;
+  }
+  .user-avatar:hover { transform: scale(1.12); }
+  .avatar-circle {
+    width: 64px; height: 64px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    box-shadow: 0 4px 14px rgba(0,0,0,.12);
+    animation: pulse 3s infinite;
+  }
+  .avatar-circle.ua { background: linear-gradient(135deg,#a8d8f0,#4A90E2); }
+  .avatar-circle.ub { background: linear-gradient(135deg,#f8b4d9,#E74C8B); }
+  .avatar-circle.ad { background: linear-gradient(135deg,#ffe29a,#F39C12); }
+  .user-label { font-size: .78rem; font-weight: 600; color: #555; }
+
+  /* ── Connector arrow between sections ── */
+  .section-connector {
+    display: flex; justify-content: center; align-items: center;
+    height: 40px; position: relative;
+  }
+  .section-connector svg { overflow: visible; }
+  .flow-arrow-main {
+    stroke-dasharray: 30;
+    stroke-dashoffset: 30;
+    animation: dashFlow 1s linear infinite;
+  }
+
+  /* ── Section card ── */
+  .section-card {
+    border-radius: 20px; padding: 22px 24px 26px;
+    opacity: 0; transform: translateY(24px);
+    transition: box-shadow .3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .section-card:hover { box-shadow: 0 12px 40px rgba(0,0,0,.14); }
+  .section-card.blue  { background: linear-gradient(160deg,#dbeeff 0%,#eaf4ff 100%); border: 1.5px solid #b3d4f7; }
+  .section-card.green { background: linear-gradient(160deg,#d4f5e9 0%,#edfaf3 100%); border: 1.5px solid #9de3c0; }
+  .section-card.amber { background: linear-gradient(160deg,#fff3d6 0%,#fffbef 100%); border: 1.5px solid #ffd98a; }
+  .section-card.pink  { background: linear-gradient(160deg,#fde2ef 0%,#fff0f7 100%); border: 1.5px solid #f8aed3; }
+
+  .section-card.visible { animation: fadeUp .65s forwards; }
+
+  /* ── Section label pill ── */
+  .section-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    border-radius: 50px; padding: 5px 16px; font-size: .78rem; font-weight: 700;
+    margin-bottom: 20px; letter-spacing: .3px;
+  }
+  .section-pill.blue  { background: #4A90E2; color: #fff; }
+  .section-pill.green { background: #27AE60; color: #fff; }
+  .section-pill.amber { background: #F39C12; color: #fff; }
+  .section-pill.pink  { background: #E74C8B; color: #fff; }
+
+  /* ── Nodes row ── */
+  .nodes-row {
+    display: flex; align-items: flex-start; justify-content: center; gap: 0;
+    flex-wrap: nowrap;
+  }
+
+  /* ── Single node ── */
+  .node {
+    display: flex; flex-direction: column; align-items: center;
+    width: 140px; min-width: 100px; flex: 1;
+    cursor: pointer; position: relative;
+    transition: transform .2s;
+  }
+  .node:hover { transform: translateY(-6px); }
+  .node:hover .node-icon { box-shadow: 0 10px 28px rgba(0,0,0,.18); }
+
+  .node-icon {
+    width: 66px; height: 66px; border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 2rem;
+    box-shadow: 0 4px 14px rgba(0,0,0,.10);
+    margin-bottom: 10px;
+    transition: box-shadow .2s, transform .2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .node-icon::after {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg,rgba(255,255,255,.35),transparent);
+    border-radius: inherit;
+  }
+
+  /* icon bg colours */
+  .ni-lock  { background: linear-gradient(135deg,#e0f0ff,#a8d0f8); }
+  .ni-clip  { background: linear-gradient(135deg,#e8fde8,#93d9a3); }
+  .ni-hand  { background: linear-gradient(135deg,#f3e8ff,#c9a0f5); }
+  .ni-phone { background: linear-gradient(135deg,#1a1a2e,#3a3a5e); }
+  .ni-brain { background: linear-gradient(135deg,#ffe8e8,#f9a0a0); }
+  .ni-gear  { background: linear-gradient(135deg,#e8f8ff,#8dd4f9); }
+  .ni-chat  { background: linear-gradient(135deg,#f3e8ff,#c9a0f5); }
+  .ni-key   { background: linear-gradient(135deg,#fff8e0,#ffd880); }
+  .ni-coin  { background: linear-gradient(135deg,#fff3d0,#ffd060); }
+  .ni-star  { background: linear-gradient(135deg,#fff3d0,#ffd060); }
+  .ni-grad  { background: linear-gradient(135deg,#d0eeff,#80c8f0); }
+  .ni-chart { background: linear-gradient(135deg,#d0fff0,#60d9b0); }
+  .ni-users { background: linear-gradient(135deg,#dde8ff,#90aaee); }
+  .ni-box   { background: linear-gradient(135deg,#fff3d0,#ffd060); }
+  .ni-medal { background: linear-gradient(135deg,#e8d8ff,#b090e8); }
+  .ni-trade { background: linear-gradient(135deg,#d0fff0,#60d9b0); }
+
+  .node-name {
+    font-size: .78rem; font-weight: 700; text-align: center;
+    color: #1a1a2e; margin-bottom: 4px; line-height: 1.2;
+  }
+  .node-sub {
+    font-size: .63rem; color: #777; text-align: center; line-height: 1.4;
+  }
+
+  /* ── Badge on admin nodes ── */
+  .badge {
+    position: absolute; top: -7px; left: 50%; transform: translateX(-50%);
+    font-size: .6rem; font-weight: 800; padding: 2px 7px; border-radius: 20px;
+    color: #fff; white-space: nowrap; letter-spacing: .3px;
+    z-index: 2;
+  }
+  .badge.crud  { background: #4A90E2; }
+  .badge.add   { background: #27AE60; }
+  .badge.edit  { background: #F39C12; }
+
+  /* ── Arrow between nodes ── */
+  .node-arrow {
+    display: flex; align-items: center; justify-content: center;
+    width: 28px; flex-shrink: 0;
+    margin-top: 20px; /* vertical center with icon */
+  }
+  .node-arrow svg { overflow: visible; }
+  .arrow-line {
+    stroke-dasharray: 24;
+    stroke-dashoffset: 24;
+  }
+
+  /* ── Tooltip ── */
+  .tooltip {
+    position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+    background: #1a1a2e; color: #fff;
+    padding: 6px 12px; border-radius: 8px; font-size: .68rem; white-space: nowrap;
+    pointer-events: none; opacity: 0;
+    transition: opacity .2s;
+    z-index: 10;
+  }
+  .tooltip::after {
+    content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+    border: 5px solid transparent; border-top-color: #1a1a2e;
+  }
+  .node:hover .tooltip { opacity: 1; }
+
+  /* ── Floating particles on active section ── */
+  .particle {
+    position: absolute; border-radius: 50%;
+    opacity: .35; pointer-events: none;
+    animation: floatUp 4s linear infinite;
+  }
+
+  /* ── Animations ── */
+  @keyframes fadeDown {
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%,100% { box-shadow: 0 4px 14px rgba(0,0,0,.12); }
+    50%      { box-shadow: 0 4px 24px rgba(74,144,226,.4); }
+  }
+  @keyframes dashFlow {
+    to { stroke-dashoffset: 0; }
+  }
+  @keyframes floatUp {
+    0%   { transform: translateY(0) scale(1); opacity: .4; }
+    100% { transform: translateY(-120px) scale(.3); opacity: 0; }
+  }
+  @keyframes nodeAppear {
+    from { opacity: 0; transform: scale(.7); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes arrowReveal {
+    from { stroke-dashoffset: 24; }
+    to   { stroke-dashoffset: 0; }
+  }
+  @keyframes sectionGlow {
+    0%,100% { opacity: .6; }
+    50%      { opacity: 1; }
+  }
+
+  /* ── Legend ── */
+  .legend {
+    display: flex; gap: 20px; flex-wrap: wrap; justify-content: center;
+    margin-top: 28px;
+    opacity: 0; animation: fadeDown .6s 2.4s forwards;
+  }
+  .legend-item {
+    display: flex; align-items: center; gap: 6px;
+    font-size: .75rem; font-weight: 600; color: #555;
+  }
+  .legend-dot {
+    width: 12px; height: 12px; border-radius: 4px;
+  }
+
+  /* ── Active node highlight ── */
+  .node.active .node-icon {
+    transform: scale(1.12);
+    box-shadow: 0 8px 24px rgba(0,0,0,.22);
+  }
+
+  /* Responsive */
+  @media (max-width: 640px) {
+    .node { width: 80px; min-width: 72px; }
+    .node-icon { width: 52px; height: 52px; font-size: 1.5rem; border-radius: 14px; }
+    .node-name { font-size: .67rem; }
+    .node-sub  { font-size: .58rem; }
+    .section-card { padding: 16px 12px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<h1 class="page-title">🔄 Skill Trade Platform</h1>
+<p class="page-sub">Animated Architecture &amp; Workflow Linkage</p>
+
+<div class="workflow" id="workflow">
+
+  <!-- ── USERS ── -->
+  <div class="users-row">
+    <div class="user-avatar">
+      <div class="avatar-circle ua">🧑‍💼</div>
+      <span class="user-label">User A</span>
+    </div>
+    <div class="user-avatar">
+      <div class="avatar-circle ub">👩‍🎨</div>
+      <span class="user-label">User B</span>
+    </div>
+    <div class="user-avatar">
+      <div class="avatar-circle ad">👨‍💻</div>
+      <span class="user-label">Admin</span>
+    </div>
+  </div>
+
+  <!-- users → app arrow -->
+  <div class="section-connector">
+    <svg width="2" height="36" viewBox="0 0 2 36">
+      <line x1="1" y1="0" x2="1" y2="30" stroke="#4A90E2" stroke-width="2" stroke-dasharray="6 3" class="flow-arrow-main"/>
+      <polygon points="1,36 -4,26 6,26" fill="#4A90E2"/>
+    </svg>
+  </div>
+
+  <!-- ── WEB / MOBILE APP ── -->
+  <div class="section-card blue" id="sec-app">
+    <!-- particles -->
+    <div class="particle" style="width:8px;height:8px;background:#4A90E2;left:10%;top:60%;animation-delay:0s;animation-duration:5s;"></div>
+    <div class="particle" style="width:5px;height:5px;background:#a8d4f8;left:30%;top:70%;animation-delay:1.5s;animation-duration:4s;"></div>
+    <div class="particle" style="width:6px;height:6px;background:#4A90E2;left:70%;top:65%;animation-delay:.8s;animation-duration:6s;"></div>
+    <div class="particle" style="width:4px;height:4px;background:#80b8ee;left:90%;top:55%;animation-delay:2s;animation-duration:3.5s;"></div>
+
+    <div class="section-pill blue">🌐 Web / Mobile Application</div>
+    <div class="nodes-row">
+
+      <!-- Login -->
+      <div class="node" data-tip="JWT token issued · Password hashed">
+        <div class="tooltip">JWT token issued · Password hashed</div>
+        <div class="node-icon ni-lock">🔐</div>
+        <div class="node-name">Login &amp; Auth</div>
+        <div class="node-sub">JWT · bcrypt</div>
+      </div>
+
+      <div class="node-arrow">
+        <svg width="28" height="20" viewBox="0 0 28 20">
+          <line x1="0" y1="10" x2="20" y2="10" stroke="#4A90E2" stroke-width="2" class="arrow-line"/>
+          <polygon points="28,10 18,5 18,15" fill="#4A90E2"/>
+        </svg>
+      </div>
+
+      <!-- Profile -->
+      <div class="node" data-tip="Fill name, skills, grade level">
+        <div class="tooltip">Fill name, skills, grade level</div>
+        <div class="node-icon ni-clip">📋</div>
+        <div class="node-name">Profile Creation</div>
+        <div class="node-sub">Name · Skills · Grade</div>
+      </div>
+
+      <div class="node-arrow">
+        <svg width="28" height="20" viewBox="0 0 28 20">
+          <line x1="0" y1="10" x2="20" y2="10" stroke="#4A90E2" stroke-width="2" class="arrow-line"/>
+          <polygon points="28,10 18,5 18,15" fill="#4A90E2"/>
+        </svg>
+      </div>
+
+      <!-- Skill Discovery -->
+      <div class="node" data-tip="Browse &amp; discover matching users">
+        <div class="tooltip">Browse &amp; discover matching users</div>
+        <div class="node-icon ni-hand">🤝</div>
+        <div class="node-name">Skill Discovery</div>
+        <div class="node-sub">Browse · Discover</div>
+      </div>
+
+      <div class="node-arrow">
+        <svg width="28" height="20" viewBox="0 0 28 20">
+          <line x1="0" y1="10" x2="20" y2="10" stroke="#4A90E2" stroke-width="2" class="arrow-line"/>
+          <polygon points="28,10 18,5 18,15" fill="#4A90E2"/>
+        </svg>
+      </div>
+
+      <!-- AI Matching -->
+      <div class="node" data-tip="Match score ≥ 30 triggers connection">
+        <div class="tooltip">Match score ≥ 30 triggers connection</div>
+        <div class="node-icon ni-phone">📱</div>
+        <div class="node-name">AI Matching</div>
+        <div class="node-sub">Score ≥ 30</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- app → backend arrow -->
+  <div class="section-connector">
+    <svg width="2" height="36" viewBox="0 0 2 36">
+      <line x1="1" y1="0" x2="1" y2="30" stroke="#27AE60" stroke-width="2" stroke-dasharray="6 3" class="flow-arrow-main"/>
+      <polygon points="1,36 -4,26 6,26" fill="#27AE60"/>
+    </svg>
+  </div>
+
+  <!-- ── BACKEND ── -->
+  <div class="section-card green" id="sec-backend">
+    <div class="particle" style="width:7px;height:7px;background:#27AE60;left:15%;top:65%;animation-delay:.3s;animation-duration:5.5s;"></div>
+    <div class="particle" style="width:5px;height:5px;background:#80d9a8;left:50%;top:70%;animation-delay:1.2s;animation-duration:4.2s;"></div>
+    <div class="particle" style="width:6px;height:6px;background:#27AE60;left:80%;top:60%;animation-delay:2.5s;animation-duration:3.8s;"></div>
+
+    <div class="section-pill green">⚙️ Backend · Express.js + Node.js</div>
+    <div class="nodes-row">
+
+      <div class="node" data-tip="Neural sync · Optimal · Approx scoring">
+        <div class="tooltip">Neural sync · Optimal · Approx scoring</div>
+        <div class="node-icon ni-brain">🧠</div>
+        <div class="node-name">AI Matching Engine</div>
+        <div class="node-sub">Neural · Optimal · Approx</div>
+      </div>
+
+      <div class="node-arrow">
+        <svg width="28" height="20" viewBox="0 0 28 20">
+          <line x1="0" y1="10" x2="20" y2="10" stroke="#27AE60" stroke-width="2" class="arrow-line"/>
+          <polygon points="28,10 18,5 18,15" fill="#27AE60"/>
+        </svg>
+      </div>
+
+      <div class="node" data-tip="Pending → Accept → Complete lifecycle">
+        <div class="tooltip">Pending → Accept → Complete lifecycle</div>
+        <div class="node-icon ni-gear">⚙️</div>
+        <div class="node-name">Trade Manager</div>
+        <div class="node-sub">Pending · Accept · Complete</div>
+      </div>
+
+      <div class="node-arrow">
+        <svg width="28" height="20" viewBox="0 0 28 20">
+          <line x1="0" y1="10" x2="20" y2="10" stroke="#27AE60" stroke-width="2" class="arrow-line"/>
+          <polygon points="28,10 18,5 18,15" fill="#27AE60"/>
+        </svg>
+      </div>
+
+      <div class="node" data-tip="Per-trade messaging between users">
+        <div class="tooltip">Per-trade messaging between users</div>
+        <div class="node-icon ni-chat">💬</div>
+        <div class="node-name">Chat Messenger</div>
+        <div class="node-sub">Per-trade messaging</div>
+      </div>
+
+      <div class="node-arrow">
+        <svg width="28" height="20" viewBox="0 0 28 20">
+          <line x1="0" y1="10" x2="20" y2="10" stroke="#27AE60" stroke-width="2" class="arrow-line"/>
+          <polygon points="28,10 18,5 18,15" fill="#27AE60"/>
+        </svg>
+      </div>
+
+      <div class="node" data-tip="JWT guard · Role-based access check">
+        <div class="tooltip">JWT guard · Role-based access check</div>
+        <div class="node-icon ni-key">🔑</div>
+        <div class="node-name">Auth Middleware</div>
+        <div class="node-sub">JWT guard · Role check</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- backend → db arrow -->
+  <div class="section-connector">
+    <svg width="2" height="36" viewBox="0 0 2 36">
+      <line x1="1" y1="0" x2="1" y2="30" stroke="#F39C12" stroke-width="2" stroke-dasharray="6 3" class="flow-arrow-main"/>
+      <polygon points="1,36 -4,26 6,26" fill="#F39C12"/>
+    </svg>
+  </div>
+
+  <!-- ── DATABASE ── -->
+  <div class="section-card amber" id="sec-db">
+    <div class="particle" style="width:8px;height:8px;background:#F39C12;left:20%;top:68%;animation-delay:.6s;animation-duration:4.8s;"></div>
+    <div class="particle" style="width:5px;height:5px;background:#ffd080;left:55%;top:72%;animation-delay:1.8s;animation-duration:5.2s;"></div>
+    <div class="particle" style="width:6px;height:6px;background:#F39C12;left:85%;top:62%;animation-delay:0s;animation-duration:4s;"></div>
+
+    <div class="section-pill amber">🗄️ Database · MongoDB</div>
+    <div class="nodes-row">
+
+      <div class="node" data-tip="Earned, used &amp; total coin balance">
+        <div class="tooltip">Earned, used &amp; total coin balance</div>
+        <div class="node-icon ni-coin">🏛️</div>
+        <div class="node-name">Virtual Coin Wallet</div>
+        <div class="node-sub">Earned · Used · Total</div>
+      </div>
+
+      <div class="node-arrow">
+        <svg width="28" height="20" viewBox="0 0 28 20">
+          <line x1="0" y1="10" x2="20" y2="10" stroke="#F39C12" stroke-width="2" class="arrow-line"/>
+          <polygon points="28,10 18,5 18,15" fill="#F39C12"/>
+        </svg>
+      </div>
+
+      <div class="node" data-tip="User reviews &amp; satisfaction scores">
+        <div class="tooltip">User reviews &amp; satisfaction scores</div>
+        <div class="node-icon ni-star">⭐</div>
+        <div class="node-name">Feedback &amp; Ratings</div>
+        <div class="node-sub">Reviews · Satisfaction</div>
+      </div>
+
+      <div class="node-arrow">
+        <svg width="28" height="20" viewBox="0 0 28 20">
+          <line x1="0" y1="10" x2="20" y2="10" stroke="#F39C12" stroke-width="2" class="arrow-line"/>
+          <polygon points="28,10 18,5 18,15" fill="#F39C12"/>
+        </svg>
+      </div>
+
+      <div class="node" data-tip="Deduct coins to buy courses">
+        <div class="tooltip">Deduct coins to buy courses</div>
+        <div class="node-icon ni-grad">🎓</div>
+        <div class="node-name">Course Purchase</div>
+        <div class="node-sub">Deduct coins · Buy</div>
+      </div>
+
+      <div class="node-arrow">
+        <svg width="28" height="20" viewBox="0 0 28 20">
+          <line x1="0" y1="10" x2="20" y2="10" stroke="#F39C12" stroke-width="2" class="arrow-line"/>
+          <polygon points="28,10 18,5 18,15" fill="#F39C12"/>
+        </svg>
+      </div>
+
+      <div class="node" data-tip="7 collections in MongoDB">
+        <div class="tooltip">7 collections in MongoDB</div>
+        <div class="node-icon ni-chart">📊</div>
+        <div class="node-name">Trades &amp; Skills DB</div>
+        <div class="node-sub">7 collections · MongoDB</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- db → admin arrow -->
+  <div class="section-connector">
+    <svg width="2" height="36" viewBox="0 0 2 36">
+      <line x1="1" y1="0" x2="1" y2="30" stroke="#E74C8B" stroke-width="2" stroke-dasharray="6 3" class="flow-arrow-main"/>
+      <polygon points="1,36 -4,26 6,26" fill="#E74C8B"/>
+    </svg>
+  </div>
+
+  <!-- ── ADMIN DASHBOARD ── -->
+  <div class="section-card pink" id="sec-admin">
+    <div class="particle" style="width:7px;height:7px;background:#E74C8B;left:12%;top:66%;animation-delay:.4s;animation-duration:5s;"></div>
+    <div class="particle" style="width:5px;height:5px;background:#f8aed3;left:40%;top:74%;animation-delay:2.1s;animation-duration:4.5s;"></div>
+    <div class="particle" style="width:6px;height:6px;background:#E74C8B;left:75%;top:68%;animation-delay:1s;animation-duration:5.8s;"></div>
+
+    <div class="section-pill pink">🛡️ Admin Dashboard · role = "admin"</div>
+    <div class="nodes-row">
+
+      <div class="node" data-tip="View &amp; manage all user accounts &amp; roles">
+        <div class="tooltip">View &amp; manage all user accounts</div>
+        <div class="badge crud">CRUD</div>
+        <div class="node-icon ni-users">👥</div>
+        <div class="node-name">User Management</div>
+        <div class="node-sub">View all users · Roles</div>
+      </div>
+
+      <div class="node-arrow">
+        <svg width="28" height="20" viewBox="0 0 28 20">
+          <line x1="0" y1="10" x2="20" y2="10" stroke="#E74C8B" stroke-width="2" class="arrow-line"/>
+          <polygon points="28,10 18,5 18,15" fill="#E74C8B"/>
+        </svg>
+      </div>
+
+      <div class="node" data-tip="Add courses: name, price, description">
+        <div class="tooltip">Add courses: name, price, desc</div>
+        <div class="badge add">ADD</div>
+        <div class="node-icon ni-box">📦</div>
+        <div class="node-name">Course Creation</div>
+        <div class="node-sub">Name · Price · Desc</div>
+      </div>
+
+      <div class="node-arrow">
+        <svg width="28" height="20" viewBox="0 0 28 20">
+          <line x1="0" y1="10" x2="20" y2="10" stroke="#E74C8B" stroke-width="2" class="arrow-line"/>
+          <polygon points="28,10 18,5 18,15" fill="#E74C8B"/>
+        </svg>
+      </div>
+
+      <div class="node" data-tip="Override skill grades A–E">
+        <div class="tooltip">Override skill grades A–E</div>
+        <div class="badge edit">EDIT</div>
+        <div class="node-icon ni-medal">🥇</div>
+        <div class="node-name">Skill Validation</div>
+        <div class="node-sub">Override grade A–E</div>
+      </div>
+
+      <div class="node-arrow">
+        <svg width="28" height="20" viewBox="0 0 28 20">
+          <line x1="0" y1="10" x2="20" y2="10" stroke="#E74C8B" stroke-width="2" class="arrow-line"/>
+          <polygon points="28,10 18,5 18,15" fill="#E74C8B"/>
+        </svg>
+      </div>
+
+      <div class="node" data-tip="Full data access on all trades">
+        <div class="tooltip">Full data access · All trades</div>
+        <div class="node-icon ni-trade">📈</div>
+        <div class="node-name">Trade Oversight</div>
+        <div class="node-sub">All trades · Full data</div>
+      </div>
+
+    </div>
+  </div>
+
+</div><!-- /workflow -->
+
+<!-- ── Legend ── -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#4A90E2"></div> Web / Mobile App</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#27AE60"></div> Backend (Node.js)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#F39C12"></div> Database (MongoDB)</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#E74C8B"></div> Admin Dashboard</div>
+</div>
+
+<script>
+// ── Intersection Observer: reveal sections ──
+const sections = document.querySelectorAll('.section-card');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+      // animate arrows inside
+      const arrows = e.target.querySelectorAll('.arrow-line');
+      arrows.forEach((a, i) => {
+        a.style.animation = `arrowReveal .5s ${i * .18 + .3}s ease forwards`;
+      });
+      // animate node icons
+      const icons = e.target.querySelectorAll('.node-icon');
+      icons.forEach((ic, i) => {
+        ic.style.opacity = '0';
+        ic.style.animation = `nodeAppear .45s ${i * .15 + .2}s cubic-bezier(.34,1.56,.64,1) forwards`;
+      });
+      observer.unobserve(e.target);
+    }
+  });
+}, { threshold: 0.15 });
+
+sections.forEach(s => observer.observe(s));
+
+// ── Active node highlight on click ──
+document.querySelectorAll('.node').forEach(n => {
+  n.addEventListener('click', () => {
+    document.querySelectorAll('.node').forEach(x => x.classList.remove('active'));
+    n.classList.add('active');
+    setTimeout(() => n.classList.remove('active'), 1200);
+  });
+});
+
+// ── Data-packet animation along arrows ──
+function spawnPacket(arrowEl, color) {
+  const line = arrowEl.querySelector('line');
+  const svg  = arrowEl.querySelector('svg');
+  if (!line || !svg) return;
+
+  const packet = document.createElementNS('http://www.w3.org/2000/svg','circle');
+  packet.setAttribute('r', '4');
+  packet.setAttribute('fill', color);
+  packet.setAttribute('cx', '0');
+  packet.setAttribute('cy', '10');
+  svg.appendChild(packet);
+
+  let pos = 0;
+  const travel = setInterval(() => {
+    pos += 2;
+    packet.setAttribute('cx', pos);
+    if (pos > 24) { clearInterval(travel); packet.remove(); }
+  }, 16);
+}
+
+// run packets continuously
+function runPackets() {
+  const map = [
+    { sel: '#sec-app    .node-arrow',     color: '#4A90E2' },
+    { sel: '#sec-backend .node-arrow',    color: '#27AE60' },
+    { sel: '#sec-db      .node-arrow',    color: '#F39C12' },
+    { sel: '#sec-admin   .node-arrow',    color: '#E74C8B' },
+  ];
+  map.forEach(({ sel, color }, si) => {
+    const arrows = document.querySelectorAll(sel);
+    arrows.forEach((a, i) => {
+      setTimeout(() => spawnPacket(a, color), si * 700 + i * 300);
+    });
+  });
+}
+
+setInterval(runPackets, 2400);
+setTimeout(runPackets, 800);
+</script>
+</body>
+</html>
